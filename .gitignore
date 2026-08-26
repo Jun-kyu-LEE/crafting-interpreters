@@ -1,0 +1,17 @@
+# Java (jlox)
+jlox/build/
+*.class
+
+# C (clox)
+clox/build/
+*.o
+*.exe
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+Thumbs.db
+.DS_Store

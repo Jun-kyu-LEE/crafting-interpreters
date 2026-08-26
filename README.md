@@ -1,1 +1,40 @@
-# crafting-interpreters
+# MyLang — 직접 만드는 Interpreter
+
+*Crafting Interpreters*를 따라, 소스 코드가 실행 결과가 되기까지의 과정을
+직접 구현하며 이해하는 프로젝트.
+
+책의 내용을 요약하는 것이 아니라, **"왜 이렇게 설계했는가"**에 답할 수 있는 것이 목표다.
+
+## 현재 상태
+
+- [x] 00. Project Overview
+- [ ] 01. Language Design — v0.1 스펙 확정 중
+- [ ] 02. Lexer
+- [ ] 03. Parser / 04. AST
+- [ ] 05. Interpreter
+- [ ] 06. Runtime
+- [ ] 07. Function
+- [ ] 08. Class
+- [ ] 09. Error Handling
+
+## 실행
+
+```bash
+cd jlox
+./run.sh              # REPL
+./run.sh script.mylang
+```
+
+## 문서
+
+- [00. Overview](docs/00-overview.md) — 전체 구조, 로드맵, jlox와 clox의 차이
+- [01. Language Design](docs/01-language.md) — 만들 언어의 스펙
+
+## 구성
+
+| 디렉터리 | 내용 |
+|---|---|
+| `jlox/` | 트리 순회 인터프리터 (Java, 책 Part II) |
+| `clox/` | 바이트코드 VM (C, 책 Part III) — 예정 |
+| `docs/` | 단계별 정리 |
+| `experiments/` | 직접 해본 실험 기록 |
