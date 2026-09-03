@@ -1,5 +1,5 @@
 # Java (jlox)
-jlox/build/
+jlox/bin/
 *.class
 
 # C (clox)
@@ -9,8 +9,10 @@ clox/build/
 
 # IDE
 .idea/
-.vscode/
 *.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
 
 # OS
 Thumbs.db

@@ -1,0 +1,5 @@
+{
+  "java.project.sourcePaths": ["jlox/src"],
+  "java.project.outputPath": "jlox/bin",
+  "java.debug.settings.console": "integratedTerminal"
+}
