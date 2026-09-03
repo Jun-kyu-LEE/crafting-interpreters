@@ -89,24 +89,27 @@ Crafting Interprter/
 │   ├── 00-overview.md
 │   └── 01-language.md
 │
+├── .vscode/               VS Code 실행 설정 (settings.json, launch.json)
+│
 ├── jlox/                  Part II: 트리 순회 인터프리터 (Java)
 │   ├── run.sh / run.ps1   빌드 + 실행 스크립트
-│   ├── build/             .class 출력 (커밋 대상 아님)
-│   └── src/mylang/
-│       ├── Lox.java       진입점
-│       ├── lexer/
-│       ├── parser/
-│       ├── ast/
-│       ├── interpreter/
-│       └── runtime/
+│   ├── test.lox           실행해볼 스크립트
+│   ├── bin/               .class 출력 (커밋 대상 아님)
+│   └── src/com/craftinginterpreters/lox/
+│       └── Lox.java       진입점 (현재 4.1 골격까지)
 │
 ├── clox/                  Part III: 바이트코드 VM (C) — ch14부터 생성
 │
-├── tests/
 └── experiments/           직접 해본 실험 기록
 ```
 
 현재 학습 단계에 필요한 디렉터리만 만든다. 나머지는 그때 만든다.
+
+> **하위 패키지로 나누지 않는 이유**
+> 책은 모든 클래스를 `com.craftinginterpreters.lox` 하나에 평평하게 둔다.
+> `lexer/`, `parser/`, `ast/`로 쪼개면 책과 파일 경로가 어긋나서, 막혔을 때
+> 대조가 안 된다. 구조를 나누는 건 책을 끝낸 뒤 리팩터링으로 한다.
+> 그 리팩터링 자체가 "이 클래스는 어느 단계에 속하는가"를 다시 묻는 좋은 연습이다.
 
 ## 5. 진행 로드맵
 
@@ -132,15 +135,31 @@ Crafting Interprter/
 
 ## 6. 실행 방법
 
+### VS Code
+
+`F5`를 누르면 두 가지가 뜬다.
+
+| configuration | 하는 일 |
+|---|---|
+| `jlox: REPL` | 인자 없이 실행. `> ` 프롬프트로 한 줄씩 받는다 |
+| `jlox: test.lox` | `jlox/test.lox`를 읽어 실행하고 종료한다 |
+
+> `.vscode/settings.json`의 `java.debug.settings.console`은 반드시
+> `integratedTerminal`이어야 한다. 기본값인 내부 디버그 콘솔은 키보드 입력을
+> 받지 못해서 REPL이 먹통이 된다.
+
+### 터미널
+
 ```bash
 cd jlox
-./run.sh                 # REPL
-./run.sh ../tests/a.mylang   # 파일 실행
+./run.sh              # REPL
+./run.sh test.lox     # 파일 실행
 ```
 
 PowerShell이면 `.\run.ps1`.
 
-빌드 파이프라인은 검증 완료. `src/` 아래 `.java`를 추가하면 자동으로 함께 컴파일된다.
+빌드 파이프라인은 검증 완료. `src/` 아래 `.java`를 추가하면 자동으로 함께
+컴파일된다. 출력은 `jlox/bin/`.
 
 ## 7. 개념 확인 질문 (Chapter 1~3 읽고 답하기)
 

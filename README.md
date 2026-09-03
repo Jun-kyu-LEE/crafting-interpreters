@@ -19,10 +19,14 @@
 
 ## 실행
 
+VS Code에서 `F5` → `jlox: REPL` 또는 `jlox: test.lox`.
+
+터미널에서:
+
 ```bash
 cd jlox
 ./run.sh              # REPL
-./run.sh script.mylang
+./run.sh test.lox     # 파일 실행
 ```
 
 ## 문서
