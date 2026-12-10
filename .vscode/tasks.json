@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "clox: build",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/clox",
+        "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] }
+      },
+      "command": "New-Item -ItemType Directory -Force build | Out-Null; gcc -std=c99 -Wall -Wextra -g (Get-ChildItem *.c).Name -o build/clox.exe",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "clox: run",
+      "type": "shell",
+      "dependsOn": "clox: build",
+      "options": { "cwd": "${workspaceFolder}/clox" },
+      "command": "./build/clox.exe",
+      "problemMatcher": []
+    }
+  ]
+}

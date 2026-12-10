@@ -15,6 +15,19 @@
       "mainClass": "com.craftinginterpreters.lox.Lox",
       "args": ["test.lox"],
       "cwd": "${workspaceFolder}/jlox"
+    },
+    {
+      "type": "cppdbg",
+      "name": "clox: debug",
+      "request": "launch",
+      "program": "${workspaceFolder}/clox/build/clox.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/clox",
+      "preLaunchTask": "clox: build",
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb.exe",
+      "externalConsole": false,
+      "stopAtEntry": false
     }
   ]
 }
