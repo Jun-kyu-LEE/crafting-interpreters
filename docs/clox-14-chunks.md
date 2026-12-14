@@ -1,14 +1,16 @@
-# clox 14. Chunks of Bytecode (14.1 ~ 14.4)
+# clox 14. Chunks of Bytecode (14.1 ~ 14.6)
 
-14.5(Constants) 전까지의 정리. 이 시점의 clox는 **바이트코드를 담는 그릇**과
-**그 그릇을 사람이 읽을 수 있게 찍어주는 도구**만 있다. 아직 실행하는 VM은 없다.
+14장 전체 정리. 이 시점의 clox에는 **바이트코드를 담는 그릇**(상수와 줄 번호 포함)과
+**그 그릇을 사람이 읽을 수 있게 찍어주는 도구**만 있다. 아직 실행하는 VM은 없다(15장).
 
 ```
 == test chunk ==
-0000 OP_RETURN
+0000  123 OP_CONSTANT         0 '1.2'
+0002    | OP_RETURN
 ```
 
 `Ctrl+Shift+B`로 빌드 + 실행하면 이 출력이 나온다.
+14.4까지는 `0000 OP_RETURN` 한 줄뿐이었다.
 
 ## 1. 왜 바이트코드인가 (14.1)
 
@@ -136,7 +138,112 @@ O(1)이다(분할 상환, amortized).
 
 `simpleInstruction`은 `static`이다. `debug.c` 안에서만 쓰는 함수라는 뜻이다.
 
-## 5. 막혔던 것
+## 5. 상수 (14.5)
+
+`1.2` 같은 값을 바이트코드에 어떻게 넣을 것인가.
+
+### Value
+
+```c
+typedef double Value;
+```
+
+지금 Lox의 값은 숫자(double) 하나뿐이다. 그런데도 `double`을 바로 쓰지 않고
+`Value`라는 이름으로 감싼다.
+
+**왜 typedef로 감싸는가.**
+나중에(18장) Value는 bool, nil, 문자열까지 담는 구조체로 바뀐다.
+지금부터 모든 코드가 `Value`라는 이름만 쓰면, 그때 `value.h` 한 곳만 바꾸면 된다.
+`double`이라고 직접 써둔 곳이 있으면 전부 찾아 고쳐야 한다.
+
+### 상수 풀 (constant pool)
+
+**왜 값을 명령어 안에 직접 넣지 않는가.**
+- 명령어는 바이트 단위인데 `double`은 8바이트다. 나중에 올 문자열은 길이가 제각각이다.
+- 값을 명령어 사이에 끼워 넣으면 명령어 배열이 크고 들쭉날쭉해진다.
+
+그래서 값은 **따로 모아두고**, 명령어에는 **번호만** 넣는다. JVM도 같은 방식(constant pool)을 쓴다.
+
+```c
+typedef struct {
+    int capacity;
+    int count;
+    Value *values;
+} ValueArray;
+```
+
+- Chunk 안에 `ValueArray constants`가 있다. Chunk마다 자기 상수 풀을 가진다.
+- `ValueArray`도 **같은 동적 배열 패턴**이다(capacity, count, 2배씩 늘리기).
+  C에는 제네릭이 없어서 타입마다 같은 코드를 다시 쓴다. `code`, `lines`, `values`로 벌써 3번째다.
+- `addConstant`는 값을 넣고 그 **번호**(`count - 1`)를 돌려준다. 이 번호를 명령어에 쓴다.
+- `printValue`는 `%g`로 찍는다. `1.2`는 `1.2`로, `3.0`은 `3`으로 나온다.
+
+### OP_CONSTANT: 피연산자가 있는 명령어
+
+```
+[OP_CONSTANT][상수 번호]     <- 2바이트
+     opcode    피연산자(operand)
+```
+
+`main.c`에서 이렇게 만든다.
+
+```c
+int constant = addConstant(&chunk, 1.2);   // 상수 풀에 1.2를 넣고 번호(0)를 받는다
+writeChunk(&chunk, OP_CONSTANT, 123);      // opcode
+writeChunk(&chunk, constant, 123);         // 피연산자 = 상수 번호
+```
+
+명령어의 형식(피연산자가 몇 바이트이고 무슨 뜻인지)은 opcode마다 정해져 있다.
+이걸 아는 건 그 opcode를 처리하는 코드뿐이다. 그래서 디스어셈블러의
+`constantsInstruction`이 피연산자를 읽고, 값을 찍고, `offset + 2`를 돌려준다.
+
+**제한:** 피연산자가 1바이트라서 상수 번호는 0~255다. Chunk 하나에 상수를
+**최대 256개**만 넣을 수 있다. (책의 도전 과제: 3바이트 피연산자를 쓰는 `OP_CONSTANT_LONG`)
+
+## 6. 줄 번호 (14.6)
+
+**왜 필요한가.**
+실행 중 에러가 나면 "몇 번째 줄에서" 났는지 알려줘야 한다. 그런데 바이트코드로
+바꾸는 순간 소스 코드의 줄 정보는 사라진다. 그래서 따로 기록해둔다.
+
+```c
+typedef struct {
+    int count;
+    int capacity;
+    uint8_t *code;
+    int *lines;          // 추가: code[i]가 소스 몇 번째 줄에서 왔는지
+    ValueArray constants;
+} Chunk;
+```
+
+- `lines`는 `code`와 **나란히 가는 배열**이다. `code[i]`의 줄 번호가 `lines[i]`다.
+- 그래서 따로 count, capacity가 없다. `writeChunk`에서 `code`를 늘릴 때 같이 늘린다.
+- `writeChunk`가 `line` 인자를 받는다. 지금은 컴파일러가 없어서 `main.c`에서 `123`을 직접 넣는다.
+- `freeChunk`는 `code`, `lines`, `constants`를 모두 해제한다.
+
+**단점과 그래도 괜찮은 이유.**
+바이트 1개마다 `int`(4바이트)를 붙이니 메모리를 많이 쓴다. 같은 줄 번호가 계속 반복된다.
+하지만 줄 번호는 **에러가 났을 때만** 읽는다. 실행 속도와 상관없다.
+지금은 단순함을 택한다. (책의 도전 과제: 반복되는 줄 번호를 압축하는 run-length encoding)
+
+### 디스어셈블러 출력 읽기
+
+```
+0000  123 OP_CONSTANT         0 '1.2'
+0002    | OP_RETURN
+```
+
+| 칸 | 뜻 |
+|---|---|
+| `0000` | offset. 이 명령어가 code 배열의 몇 번째 바이트에서 시작하는가 |
+| `123` | 소스 줄 번호. 바로 앞 명령어와 같은 줄이면 `\|`로 표시한다 |
+| `OP_CONSTANT` | opcode 이름 |
+| `0` | 피연산자. 상수 풀의 몇 번째 값인가 |
+| `'1.2'` | 그 번호에 들어 있는 실제 값 |
+
+offset이 `0000`에서 `0002`로 건너뛴다. `OP_CONSTANT`가 2바이트이기 때문이다.
+
+## 7. 막혔던 것
 
 ### `undefined reference to 'initChunk'`
 
@@ -158,7 +265,29 @@ collect2.exe: error: ld returned 1 exit status
 > 에러 메시지가 `error:`가 아니라 `ld returned 1`로 끝나면 문법 문제가 아니라
 > **링크 문제**다. 파일을 빠뜨렸는지부터 본다.
 
-## 6. 확인 질문
+### 상수 값이 안 찍히고 `OP_CONSTANT`가 두 번 나옴
+
+14.5를 따라 친 뒤 실행하니 이렇게 나왔다.
+
+```
+0000  123 OP_CONSTANT
+0001    | OP_CONSTANT
+0002    | OP_RETURN
+```
+
+- 원인: `disassembleInstruction`에서 `OP_CONSTANT`를 `simpleInstruction`으로 처리하고 있었다.
+  `constantsInstruction`을 만들어 놓고 부르지 않았다.
+- `simpleInstruction`은 이름만 찍고 `offset + 1`을 돌려준다. 그래서
+  1. 상수 값이 안 찍혔다.
+  2. 다음 바이트(피연산자 `0`)를 명령어로 읽었다. `OP_CONSTANT`의 enum 값이 0이라서
+     `OP_CONSTANT`가 한 번 더 찍혔다. **Q4에서 정리한 상황 그대로다.**
+- 해결: `return constantsInstruction("OP_CONSTANT", chunk, offset);`
+
+> 컴파일러가 이미 알려주고 있었다:
+> `warning: 'constantsInstruction' defined but not used [-Wunused-function]`.
+> `unused parameter` 말고 다른 경고는 읽어본다. 버그를 바로 가리키는 경우가 많다.
+
+## 8. 확인 질문
 
 내 말로 답한다. 답이 안 써지면 그 자리를 표시해둔다.
 
@@ -218,5 +347,17 @@ collect2.exe: error: ld returned 1 exit status
 > | 메시지 | `main.c:8:5: error: ...` | `ld.exe: ... undefined reference to 'X'`, `collect2.exe: error: ld returned 1 exit status` |
 > | 해결 | 그 줄 코드를 고친다 | 빠진 `.c` 파일이나 정의를 찾는다 |
 >
-> 구분법: 메시지에 **`ld`나 `collect2`**가 나오면 링크 에러다. (§5에서 겪은 게 이거다.)
+> 구분법: 메시지에 **`ld`나 `collect2`**가 나오면 링크 에러다. (§7에서 겪은 게 이거다.)
 > 주의: 링크 에러에도 `main.c:8` 같은 줄 번호가 나온다. 그 줄은 틀린 곳이 아니라 함수를 **부른** 곳이다.
+
+### Q6. 상수 값(`1.2`)을 명령어 안에 직접 넣지 않고 상수 풀에 따로 두는 이유는?
+> (답:)
+
+### Q7. `OP_CONSTANT`의 피연산자가 1바이트라서 생기는 제한은?
+> (답:)
+
+### Q8. `Value`를 `double`로 바로 쓰지 않고 `typedef`로 감싼 이유는?
+> (답:)
+
+### Q9. 줄 번호를 바이트마다 저장하는 방식의 단점은? 그래도 지금 괜찮은 이유는?
+> (답:)

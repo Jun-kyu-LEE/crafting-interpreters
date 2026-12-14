@@ -33,7 +33,7 @@ cd jlox
 
 - [00. Overview](docs/00-overview.md) — 전체 구조, 로드맵, jlox와 clox의 차이
 - [01. Language Design](docs/01-language.md) — 만들 언어의 스펙
-- [clox 14. Chunks of Bytecode](docs/clox-14-chunks.md) — 바이트코드, Chunk 동적 배열, 디스어셈블러 (14.1~14.4)
+- [clox 14. Chunks of Bytecode](docs/clox-14-chunks.md) — 바이트코드, Chunk 동적 배열, 디스어셈블러, 상수 풀, 줄 번호 (14.1~14.6)
 
 ## 구성
 
