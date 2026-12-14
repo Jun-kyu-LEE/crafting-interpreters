@@ -14,9 +14,9 @@ void writeValueArray(ValueArray *array, Value value)
 {
     if (array->capacity < array->count + 1)
     {
-        int oldCapacity = array->capacity;
-        array->capacity = GROW_CAPACITY(oldCapacity);
-        array->values = GROW_ARRAY(Value, array->values, oldCapacity, array->capacity);
+        int oldCapacity = array->capacity;                                              // 과거 용량 저장
+        array->capacity = GROW_CAPACITY(oldCapacity);                                   // 용량 2배만들기
+        array->values = GROW_ARRAY(Value, array->values, oldCapacity, array->capacity); // 기존값 저장+새로운 용량을 가진 주소 할당
     }
 
     array->values[array->count] = value;
