@@ -9,15 +9,20 @@
         "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] }
       },
       "command": "New-Item -ItemType Directory -Force build | Out-Null; gcc -std=c99 -Wall -Wextra -g (Get-ChildItem *.c).Name -o build/clox.exe",
-      "group": { "kind": "build", "isDefault": true },
+      "group": "build",
       "problemMatcher": ["$gcc"]
     },
     {
       "label": "clox: run",
       "type": "shell",
       "dependsOn": "clox: build",
-      "options": { "cwd": "${workspaceFolder}/clox" },
+      "options": {
+        "cwd": "${workspaceFolder}/clox",
+        "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] }
+      },
       "command": "./build/clox.exe",
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "focus": true, "clear": true },
       "problemMatcher": []
     }
   ]
