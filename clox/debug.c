@@ -22,6 +22,15 @@ static int constantsInstruction(const char *name, Chunk *chunk, int offset)
     return offset + 2;
 }
 
+static int constantsLONGInstruction(const char *name, Chunk *chunk, int offset)
+{
+    uint32_t constant = (chunk->code[offset + 1]) | ((chunk->code[offset + 2]) << 8) | ((chunk->code[offset + 3]) << 16); // constant의 위치가 들어있는거야
+    printf("%-16s %4u '", name, constant);
+    printValue(chunk->constants.values[constant]);
+    printf("'\n");
+    return offset + 4;
+}
+
 static int simpleInstruction(const char *name, int offset)
 {
     printf("%s\n", name);
@@ -47,6 +56,8 @@ int disassembleInstruction(Chunk *chunk, int offset)
         return constantsInstruction("OP_CONSTANT", chunk, offset);
     case OP_RETURN:
         return simpleInstruction("OP_RETURN", offset);
+    case OP_CONSTANT_LONG:
+        return constantsLONGInstruction("OP_CONSTANT_LONG", chunk, offset);
 
     default:
         printf("Unknown opcode %d\n", instruction);

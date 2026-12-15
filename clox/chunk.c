@@ -39,3 +39,22 @@ void freeChunk(Chunk *chunk)
     freeValueArray(&chunk->constants);
     initChunk(chunk);
 }
+
+void writeConstant(Chunk *chunk, Value value, int line)
+{
+    int index = addConstant(chunk, value); // ① 값 저장, 번호 받기
+
+    if (index < 256)
+    {
+        writeChunk(chunk, OP_CONSTANT, line);
+        writeChunk(chunk, index, line);
+    }
+    else
+    {
+        // ③ writeChunk 4번: OP_CONSTANT_LONG, 그리고 쪼갠 바이트 3개
+        writeChunk(chunk, OP_CONSTANT_LONG, line);
+        writeChunk(chunk, index & 0xFF, line);
+        writeChunk(chunk, (index >> 8) & 0xFF, line);
+        writeChunk(chunk, (index >> 16) & 0xFF, line);
+    }
+}
