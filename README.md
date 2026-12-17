@@ -35,6 +35,7 @@ cd jlox
 - [01. Language Design](docs/01-language.md) — 만들 언어의 스펙
 - [clox 14. Chunks of Bytecode](docs/clox-14-chunks.md) — 바이트코드, Chunk 동적 배열, 디스어셈블러, 상수 풀, 줄 번호 (14.1~14.6)
 - [clox 15. A Virtual Machine](docs/clox-15-vm.md) — VM 구조체, ip, 명령어 실행 루프, 실행 추적 (15.1)
+- [clox 16. Scanning on Demand](docs/clox-16-scanning.md) — REPL/파일 실행, 필요할 때 스캔하기, 토큰, 트라이로 키워드 판별 (16.1~16.4)
 
 ## 구성
 
