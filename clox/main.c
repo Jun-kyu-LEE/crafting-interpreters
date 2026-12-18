@@ -81,7 +81,7 @@ int main(int argc, const char *argv[])
         exit(64);
     }
     freeVM();
-    Chunk chunk;
+    /*Chunk chunk;
     initChunk(&chunk);
 
     int constant = addConstant(&chunk, 1.2);
@@ -94,6 +94,6 @@ int main(int argc, const char *argv[])
 
     // interpret(&chunk);
 
-    freeChunk(&chunk);
+    freeChunk(&chunk);*/
     return 0;
 }
